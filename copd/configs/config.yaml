@@ -1,0 +1,53 @@
+data:
+  raw_path: "data/raw/copd.csv"
+  processed_path: "data/processed/"
+  target_column: "copd"
+  test_size: 0.2
+  val_size: 0.1
+  random_state: 42
+
+features:
+  categorical: ["gender", "smoking_status", "occupation", "biomass_exposure"]
+  numerical: ["age", "pack_years", "fev1", "fvc", "fev1_fvc", "bmi", "exacerbations_past_year"]
+  drop: ["patient_id"]
+
+preprocessing:
+  scaler: "standard"
+  handle_missing: "median"
+  encode_categorical: "embedding"
+
+models:
+  - name: "mlp"
+    type: "deep"
+    architecture: "mlp"
+    params:
+      hidden_dims: [128, 64, 32]
+      dropout: 0.3
+      learning_rate: 0.001
+      weight_decay: 0.0001
+      batch_size: 64
+      epochs: 50
+      early_stopping_patience: 10
+
+training:
+  cv_folds: 5
+  scoring: "roc_auc"
+  optimize_metric: "val_roc_auc"
+  accelerator: "auto"
+  devices: "auto"
+  precision: 32
+
+mlflow:
+  experiment_name: "copd"
+  tracking_uri: "file:./mlruns"
+  register_best: true
+  log_model: false
+
+optuna:
+  n_trials: 5
+  timeout: 300
+  direction: "maximize"
+
+explainability:
+  use_captum: true
+  n_samples: 200

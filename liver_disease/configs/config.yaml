@@ -1,0 +1,57 @@
+data:
+  raw_path: "data/raw/liver_disease.csv"
+  processed_path: "data/processed/"
+  target_column: "is_patient"
+  test_size: 0.2
+  val_size: 0.1
+  random_state: 42
+
+features:
+  categorical: ["gender"]
+  numerical: ["age", "tot_bilirubin", "direct_bilirubin", "alkphos", "sgpt", "sgot", "tot_proteins", "albumin", "ag_ratio"]
+  drop: []
+
+preprocessing:
+  scaler: "standard"
+  handle_missing: "median"
+  encode_categorical: "label"
+
+models:
+  - name: "xgboost"
+    params:
+      n_estimators: 200
+      max_depth: 6
+      learning_rate: 0.1
+      subsample: 0.8
+      colsample_bytree: 0.8
+      random_state: 42
+  - name: "lightgbm"
+    params:
+      n_estimators: 200
+      max_depth: 6
+      learning_rate: 0.1
+      num_leaves: 31
+      random_state: 42
+  - name: "catboost"
+    params:
+      iterations: 200
+      depth: 6
+      learning_rate: 0.1
+      random_state: 42
+      verbose: false
+
+training:
+  cv_folds: 5
+  scoring: "roc_auc"
+  optimize_metric: "val_roc_auc"
+
+mlflow:
+  experiment_name: "liver_disease"
+  tracking_uri: "file:./mlruns"
+  register_best: true
+  log_model: false
+
+optuna:
+  n_trials: 50
+  timeout: 3600
+  direction: "maximize"

@@ -1,0 +1,83 @@
+data:
+  raw_path: "data/raw/hypertension.csv"
+  processed_path: "data/processed/"
+  target_column: "hypertension"
+  test_size: 0.2
+  val_size: 0.1
+  random_state: 42
+
+features:
+  categorical: ["gender", "chest_pain_type", "resting_ecg", "exercise_angina", "st_slope"]
+  numerical: ["age", "resting_bp", "cholesterol", "fasting_bs", "max_hr", "oldpeak"]
+  drop: []
+
+preprocessing:
+  scaler: "standard"
+  handle_missing: "median"
+  encode_categorical: "onehot"
+
+models:
+  - name: "logistic_regression"
+    type: "interpretable"
+    params:
+      C: 1.0
+      penalty: "l2"
+      solver: "liblinear"
+      max_iter: 1000
+      random_state: 42
+  - name: "decision_tree"
+    type: "interpretable"
+    params:
+      max_depth: 5
+      min_samples_split: 20
+      min_samples_leaf: 10
+      random_state: 42
+  - name: "explainable_boosting"
+    type: "interpretable"
+    params:
+      max_bins: 256
+      max_interaction_bins: 32
+      interactions: 10
+      outer_bags: 8
+      inner_bags: 0
+      learning_rate: 0.01
+      validation_size: 0.15
+      random_state: 42
+  - name: "random_forest"
+    type: "ensemble"
+    params:
+      n_estimators: 200
+      max_depth: 8
+      min_samples_split: 10
+      min_samples_leaf: 5
+      random_state: 42
+  - name: "xgboost"
+    type: "ensemble"
+    params:
+      n_estimators: 200
+      max_depth: 5
+      learning_rate: 0.1
+      subsample: 0.8
+      colsample_bytree: 0.8
+      random_state: 42
+
+training:
+  cv_folds: 5
+  scoring: "roc_auc"
+  optimize_metric: "val_roc_auc"
+
+explainability:
+  generate_global: true
+  generate_local: true
+  n_local_samples: 100
+
+mlflow:
+  experiment_name: "hypertension"
+  tracking_uri: "file:./mlruns"
+  register_best: true
+  log_model: false
+
+optuna:
+  n_trials: 30
+  timeout: 1800
+  direction: "maximize"

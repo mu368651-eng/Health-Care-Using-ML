@@ -1,0 +1,11 @@
+age,bp,sg,al,su,rbc,pc,pcc,ba,bgr,bu,sc,sod,pot,hemo,pcv,wc,rc,htn,dm,cad,appet,pe,ane,prediction,confidence
+33,72,1.005,0,0,normal,normal,notpresent,notpresent,104,16,1.0,144,5.0,14.7,47,5942,5.3,no,no,no,good,no,no,notckd,0.009023219182768383
+45,89,1.015,0,0,normal,normal,notpresent,notpresent,106,10,0.9,136,3.8,12.7,45,6346,5.1,no,no,no,good,no,no,notckd,0.01727176351135451
+44,118,1.01,0,0,normal,normal,notpresent,notpresent,105,38,0.8,141,4.0,13.4,49,7338,4.6,no,no,no,good,no,no,notckd,0.025924198465756554
+28,73,1.015,0,0,normal,normal,notpresent,notpresent,75,10,0.5,141,4.1,13.2,49,9507,5.8,no,no,no,good,no,no,notckd,0.008377145891740878
+40,76,1.01,0,0,normal,normal,notpresent,notpresent,96,26,0.7,139,4.5,15.7,39,5555,5.0,no,no,no,good,no,no,notckd,0.009626653318302147
+75,150,1.015,3,1,normal,abnormal,present,present,322,177,4.1,137,5.9,10.5,25,10521,2.9,yes,no,no,poor,no,yes,ckd,0.9998038319492513
+80,136,1.02,4,3,abnormal,abnormal,notpresent,notpresent,332,87,3.3,134,4.8,10.7,21,10863,3.0,no,yes,no,good,yes,no,ckd,0.9990070450376057
+75,175,1.02,2,4,abnormal,abnormal,present,notpresent,308,195,7.1,121,4.6,8.2,32,17011,3.4,yes,yes,no,good,yes,no,ckd,0.9999953878365135
+70,166,1.015,2,2,normal,normal,notpresent,notpresent,341,118,5.1,128,5.6,8.0,26,12648,2.9,yes,yes,no,good,no,no,ckd,0.997765521940488
+57,143,1.015,3,4,abnormal,normal,notpresent,present,213,63,5.3,134,5.7,8.2,25,14802,3.8,no,no,yes,poor,yes,yes,ckd,0.9997750084332601

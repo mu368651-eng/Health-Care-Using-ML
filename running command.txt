@@ -1,0 +1,1 @@
+python "c:\Users\Rahul Mandal\OneDrive\Desktop\major project\run_web_app.py"

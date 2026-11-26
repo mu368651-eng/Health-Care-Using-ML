@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Disease Prediction Suite | AI Diagnostics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col antialiased selection:bg-sky-500 selection:text-white">
+
+    <!-- Top App Navigation Bar -->
+    <header class="h-16 border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40 px-6 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
+                <i data-lucide="shield-plus" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base tracking-tight text-white flex items-center gap-2">
+                    MedPredict AI
+                    <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-sky-950 text-sky-400 border border-sky-800">Clinical Suite</span>
+                </h1>
+                <p class="text-xs text-slate-400">CardioRenal, Metabolic & Pulmonary Diagnostic Engine</p>
+            </div>
+        </div>
+
+        <!-- Mode Toggle & System Status -->
+        <div class="flex items-center space-x-4">
+            <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex items-center">
+                <button id="mode-single-btn" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-sky-500 text-white shadow-md shadow-sky-500/20 transition flex items-center gap-1.5">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Single Patient
+                </button>
+                <button id="mode-batch-btn" class="px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition flex items-center gap-1.5">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Batch CSV
+                </button>
+            </div>
+
+            <div class="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>7 ML/DL Models Online</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container: Sidebar + Content -->
+    <div class="flex-1 flex overflow-hidden">
+
+        <!-- Left Navigation Sidebar -->
+        <aside class="w-72 border-r border-slate-800 bg-slate-900/40 p-4 flex flex-col justify-between overflow-y-auto">
+            <div>
+                <div class="px-2 mb-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span>Clinical Specialties</span>
+                    <span class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">7</span>
+                </div>
+                <div id="disease-nav-list" class="space-y-1.5">
+                    <!-- Nav items dynamically injected here -->
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-400 mt-6">
+                <div class="flex items-center space-x-2 font-medium text-slate-300 mb-1">
+                    <i data-lucide="info" class="w-4 h-4 text-sky-400"></i>
+                    <span>Production Architecture</span>
+                </div>
+                <p class="text-[11px] leading-relaxed text-slate-400">
+                    Ensembles of XGBoost, LightGBM, Random Forests & PyTorch Deep MLPs trained and cross-validated on clinical benchmark datasets.
+                </p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="flex-1 flex flex-col overflow-y-auto bg-slate-950 p-6">
+
+            <!-- Active Disease Banner & Preset Action Bar -->
+            <div class="glass-panel p-5 rounded-2xl mb-6 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <h2 id="current-disease-title" class="text-2xl font-bold tracking-tight text-white">Heart Disease</h2>
+                            <span id="current-disease-badge" class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-sky-950 text-sky-300 border border-sky-800">Random Forest</span>
+                            <span id="current-disease-benchmark" class="text-xs font-mono text-emerald-400 bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-800/40">F1 0.92 | AUC 0.954</span>
+                        </div>
+                        <p id="current-disease-desc" class="text-xs text-slate-400 mt-1">Evaluates cardiovascular event risk from hemodynamics, symptoms, and exercise stress testing.</p>
+                    </div>
+
+                    <!-- Preset Quick Fill Actions -->
+                    <div class="flex items-center flex-wrap gap-2">
+                        <span class="text-xs font-medium text-slate-400 flex items-center gap-1 mr-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-400"></i> Quick Fill:
+                        </span>
+                        <div id="preset-buttons-container" class="flex items-center gap-2">
+                            <!-- Preset pills injected dynamically -->
+                        </div>
+                        <button id="reset-form-btn" class="px-2.5 py-1.5 text-xs text-slate-400 hover:text-white rounded-lg border border-slate-700/80 hover:bg-slate-800 transition" title="Restore default field values">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 inline"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 1: SINGLE PATIENT ASSESSMENT -->
+            <div id="single-mode-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left Column (7 cols): Dynamic Patient Form -->
+                <div class="lg:col-span-7 glass-panel p-6 rounded-2xl shadow-xl flex flex-col justify-between">
+                    <form id="clinical-form">
+                        <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
+                            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                                <i data-lucide="stethoscope" class="w-4 h-4 text-sky-400"></i> Patient Clinical Biomarkers
+                            </h3>
+                            <span class="text-xs text-slate-500">All fields validated</span>
+                        </div>
+
+                        <!-- Dynamic Fields Injected Here -->
+                        <div id="form-fields-container" class="space-y-4">
+                            <!-- Populated by JavaScript -->
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="mt-8 pt-4 border-t border-slate-800 flex justify-end">
+                            <button type="submit" id="evaluate-btn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 btn-primary-glow">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i> Evaluate Clinical Risk
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Column (5 cols): Diagnostic Results Panel -->
+                <div class="lg:col-span-5">
+                    <div id="results-card" class="glass-panel p-6 rounded-2xl shadow-2xl sticky top-24 transition-opacity opacity-50 space-y-6">
+
+                        <!-- Header & Badge -->
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <div>
+                                <span class="text-[11px] font-mono tracking-wider text-slate-400 uppercase">Assessment Outcome</span>
+                                <h4 id="result-prediction-label" class="text-base font-bold text-white mt-0.5">Awaiting patient input data</h4>
+                            </div>
+                            <span id="result-risk-badge" class="px-3.5 py-1 text-xs font-bold rounded-full border bg-slate-800 text-slate-400 border-slate-700">
+                                PENDING EVALUATION
+                            </span>
+                        </div>
+
+                        <!-- Circular Gauge & Score -->
+                        <div class="flex flex-col sm:flex-row items-center justify-around gap-4 py-2">
+                            <div class="relative w-36 h-36 flex items-center justify-center">
+                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="40" stroke="#1e293b" stroke-width="8" fill="transparent" />
+                                    <circle id="gauge-progress-circle" cx="50" cy="50" r="40" stroke="#0ea5e9" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" fill="transparent" class="gauge-circle" />
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span id="gauge-percentage-text" class="text-2xl font-black font-mono tracking-tight text-white">0.0%</span>
+                                    <span class="text-[10px] text-slate-400 uppercase font-medium">Risk Score</span>
+                                </div>
+                            </div>
+
+                            <!-- Doughnut Probability Breakdown -->
+                            <div class="w-40 h-36 flex items-center justify-center">
+                                <canvas id="breakdown-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Clinical Recommendation Banner -->
+                        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
+                            <div class="flex items-center space-x-2 text-xs font-semibold text-sky-400">
+                                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                                <span>Clinical Recommendation</span>
+                            </div>
+                            <p id="result-advice-text" class="text-xs text-slate-300 leading-relaxed">
+                                Submit the clinical form or click any preset profile above to evaluate risk.
+                            </p>
+                        </div>
+
+                        <!-- Identified Biomarker Risk Factors -->
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400 tracking-wide uppercase block mb-2">Key Clinical Indicators</span>
+                            <ul id="result-indicators-list" class="space-y-1.5 bg-slate-900/50 p-3.5 rounded-xl border border-slate-800/80 max-h-40 overflow-y-auto">
+                                <li class="text-xs text-slate-500">Awaiting assessment</li>
+                            </ul>
+                        </div>
+
+                        <!-- Model Provenance Footnote -->
+                        <div class="pt-2 text-[11px] text-slate-500 flex items-center justify-between border-t border-slate-800/60 font-mono">
+                            <span>Diagnostic Engine v2.0</span>
+                            <span>Scikit-Learn & PyTorch</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- VIEW 2: BATCH CSV PROCESSING -->
+            <div id="batch-mode-view" class="hidden space-y-6">
+
+                <!-- Upload Drag-and-Drop Box -->
+                <div class="glass-panel p-8 rounded-2xl shadow-xl text-center space-y-4">
+                    <div id="batch-drop-zone" class="border-2 border-dashed border-slate-700 hover:border-sky-500 hover:bg-slate-900/40 rounded-2xl p-8 cursor-pointer transition flex flex-col items-center justify-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-sky-950/60 border border-sky-800 flex items-center justify-center text-sky-400">
+                            <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-slate-200">Click to upload or drag & drop a patient cohort CSV</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Supports CSV files formatted with clinical feature columns.</p>
+                        </div>
+                        <input type="file" id="batch-csv-input" accept=".csv" class="hidden">
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <p id="batch-status-text" class="text-xs text-slate-400 font-mono">Ready to process batch records.</p>
+                        <button id="download-template-btn" class="px-4 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Sample CSV Template
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Batch Summary Metric Cards -->
+                <div id="batch-summary-stats" class="hidden grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div class="glass-card p-4 rounded-xl">
+                        <span class="text-[11px] text-slate-400 block">Total Patients</span>
+                        <span id="batch-total-count" class="text-2xl font-bold font-mono text-white">0</span>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl border-l-4 border-rose-500">
+                        <span class="text-[11px] text-slate-400 block">High Risk Cohort</span>
+                        <span id="batch-high-risk-count" class="text-2xl font-bold font-mono text-rose-400">0</span>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl border-l-4 border-amber-500">
+                        <span class="text-[11px] text-slate-400 block">Moderate Risk</span>
+                        <span id="batch-mod-risk-count" class="text-2xl font-bold font-mono text-amber-400">0</span>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl border-l-4 border-emerald-500">
+                        <span class="text-[11px] text-slate-400 block">Low Risk</span>
+                        <span id="batch-low-risk-count" class="text-2xl font-bold font-mono text-emerald-400">0</span>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl">
+                        <span class="text-[11px] text-slate-400 block">Cohort Avg Probability</span>
+                        <span id="batch-avg-prob" class="text-2xl font-bold font-mono text-sky-400">0.0%</span>
+                    </div>
+                </div>
+
+                <!-- Batch Results Table -->
+                <div id="batch-results-table-container" class="hidden glass-panel rounded-2xl shadow-xl overflow-hidden">
+                    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                        <h4 class="font-semibold text-sm text-slate-200">Patient Risk Cohort Table</h4>
+                        <span class="text-xs text-slate-500">Showing top 200 records</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-900/80 text-[11px] font-mono uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                                    <th class="p-3">Patient ID</th>
+                                    <th class="p-3">Risk Tier</th>
+                                    <th class="p-3">Probability</th>
+                                    <th class="p-3">Prediction Label</th>
+                                    <th class="p-3">Actionable Clinical Recommendation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batch-table-body">
+                                <!-- Batch rows dynamically rendered -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Application Script -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
