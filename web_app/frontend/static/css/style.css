@@ -1,31 +1,973 @@
-/* Custom Styles & Clinical Theme Extensions */
+/* ============================================================================
+ * MedPredict AI — Specialty-Accented Bio-Glass Theme
+ * Inspired by single-object focus, reactive shaders, and spatial partitioning.
+ * ============================================================================ */
 
 :root {
-    --primary: #0284c7;
-    --primary-dark: #0369a1;
-    --surface: #ffffff;
-    --surface-alt: #f8fafc;
-    --border: #e2e8f0;
+    color-scheme: dark;
+    --bg-deep: #060913;
+    --bg-elevated: rgba(15, 23, 42, 0.72);
+    --border-subtle: rgba(148, 163, 184, 0.14);
+
+    /* Active specialty tokens (updated dynamically via data-specialty) */
+    --accent: #38bdf8;
+    --accent-2: #6366f1;
+    --accent-rgb: 56, 189, 248;
+    --accent-2-rgb: 99, 102, 241;
+    --accent-soft: rgba(56, 189, 248, 0.12);
+    --accent-border: rgba(56, 189, 248, 0.35);
+    --accent-glow: rgba(56, 189, 248, 0.28);
+
+    /* Active risk override tokens (used in results card halo) */
+    --risk-color: var(--accent);
+    --risk-rgb: var(--accent-rgb);
+    --risk-glow: rgba(var(--accent-rgb), 0.24);
 }
 
+/* Specialty Color Rooms */
+[data-specialty="heart"] {
+    --accent: #fb7185;
+    --accent-2: #e11d48;
+    --accent-rgb: 251, 113, 133;
+    --accent-2-rgb: 225, 29, 72;
+    --accent-soft: rgba(244, 63, 94, 0.13);
+    --accent-border: rgba(251, 113, 133, 0.38);
+    --accent-glow: rgba(244, 63, 94, 0.3);
+}
+
+[data-specialty="kidney"] {
+    --accent: #2dd4bf;
+    --accent-2: #0ea5e9;
+    --accent-rgb: 45, 212, 191;
+    --accent-2-rgb: 14, 165, 233;
+    --accent-soft: rgba(20, 184, 166, 0.13);
+    --accent-border: rgba(45, 212, 191, 0.38);
+    --accent-glow: rgba(20, 184, 166, 0.28);
+}
+
+[data-specialty="diabetes"] {
+    --accent: #fbbf24;
+    --accent-2: #f97316;
+    --accent-rgb: 251, 191, 36;
+    --accent-2-rgb: 249, 115, 22;
+    --accent-soft: rgba(245, 158, 11, 0.13);
+    --accent-border: rgba(251, 191, 36, 0.36);
+    --accent-glow: rgba(245, 158, 11, 0.28);
+}
+
+[data-specialty="liver"] {
+    --accent: #34d399;
+    --accent-2: #059669;
+    --accent-rgb: 52, 211, 153;
+    --accent-2-rgb: 5, 150, 105;
+    --accent-soft: rgba(16, 185, 129, 0.13);
+    --accent-border: rgba(52, 211, 153, 0.38);
+    --accent-glow: rgba(16, 185, 129, 0.28);
+}
+
+[data-specialty="stroke"] {
+    --accent: #a78bfa;
+    --accent-2: #6366f1;
+    --accent-rgb: 167, 139, 250;
+    --accent-2-rgb: 99, 102, 241;
+    --accent-soft: rgba(139, 92, 246, 0.14);
+    --accent-border: rgba(167, 139, 250, 0.4);
+    --accent-glow: rgba(139, 92, 246, 0.3);
+}
+
+[data-specialty="hypertension"] {
+    --accent: #fb923c;
+    --accent-2: #f43f5e;
+    --accent-rgb: 251, 146, 60;
+    --accent-2-rgb: 244, 63, 94;
+    --accent-soft: rgba(251, 146, 60, 0.13);
+    --accent-border: rgba(251, 146, 60, 0.38);
+    --accent-glow: rgba(251, 146, 60, 0.28);
+}
+
+[data-specialty="copd"] {
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --accent-rgb: 56, 189, 248;
+    --accent-2-rgb: 129, 140, 248;
+    --accent-soft: rgba(56, 189, 248, 0.13);
+    --accent-border: rgba(56, 189, 248, 0.38);
+    --accent-glow: rgba(56, 189, 248, 0.28);
+}
+
+/* Base Body */
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #0f172a;
+    background-color: var(--bg-deep);
     color: #e2e8f0;
+    overflow-x: hidden;
 }
 
-/* Glassmorphism Cards */
+/* ============================================================================
+ * Ambient Living Bio-Mesh Background (GPU-composited, zero JS overhead)
+ * ============================================================================ */
+.ambient-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 18% 12%, rgba(var(--accent-rgb), 0.11), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(var(--accent-2-rgb), 0.09), transparent 45%),
+        radial-gradient(circle at 55% 92%, rgba(var(--accent-rgb), 0.07), transparent 48%),
+        #060913;
+    transition: background 0.9s ease;
+}
+
+.ambient-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 30%, transparent 100%);
+}
+
+.ambient-aura {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(85px);
+    opacity: 0.42;
+    will-change: transform;
+    transition: background-color 1s ease;
+}
+
+.ambient-aura-1 {
+    width: 34rem;
+    height: 34rem;
+    top: -12rem;
+    left: 10%;
+    background-color: rgba(var(--accent-rgb), 0.28);
+    animation: auraDriftOne 18s ease-in-out infinite alternate;
+}
+
+.ambient-aura-2 {
+    width: 30rem;
+    height: 30rem;
+    bottom: -10rem;
+    right: -4rem;
+    background-color: rgba(var(--accent-2-rgb), 0.24);
+    animation: auraDriftTwo 22s ease-in-out infinite alternate;
+}
+
+@keyframes auraDriftOne {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(4rem, 3rem, 0) scale(1.12); }
+}
+
+@keyframes auraDriftTwo {
+    0% { transform: translate3d(0, 0, 0) scale(1.06); }
+    100% { transform: translate3d(-4rem, -3.5rem, 0) scale(0.96); }
+}
+
+/* ============================================================================
+ * Bio-Glass Surfaces
+ * ============================================================================ */
 .glass-panel {
-    background: rgba(30, 41, 59, 0.75);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: linear-gradient(160deg, rgba(17, 25, 43, 0.78), rgba(10, 15, 29, 0.82));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+        0 18px 44px -22px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: border-color 0.45s ease, box-shadow 0.45s ease, opacity 0.4s ease;
 }
 
 .glass-card {
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(8px);
+    background: rgba(12, 18, 33, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.specialty-banner {
+    position: relative;
+    overflow: hidden;
+    border-color: rgba(var(--accent-rgb), 0.22);
+}
+
+.specialty-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, rgba(var(--accent-rgb), 0.1) 0%, transparent 48%, rgba(var(--accent-2-rgb), 0.08) 100%);
+    pointer-events: none;
+}
+
+/* Brand & Accent Utilities */
+.accent-brand-box {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 8px 24px -6px rgba(var(--accent-rgb), 0.55);
+    transition: background 0.6s ease, box-shadow 0.6s ease;
+}
+
+.accent-pill {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+    transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease;
+}
+
+.accent-text {
+    color: var(--accent);
+    transition: color 0.45s ease;
+}
+
+.accent-section-line {
+    border-bottom: 1px solid rgba(var(--accent-rgb), 0.22);
+}
+
+.accent-mode-active {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.92), rgba(var(--accent-2-rgb), 0.92));
+    color: #0b1120;
+    box-shadow: 0 6px 18px -6px rgba(var(--accent-rgb), 0.6);
+}
+
+.accent-mode-inactive {
+    color: #94a3b8;
+}
+
+.accent-mode-inactive:hover {
+    color: #f8fafc;
+}
+
+/* Primary Action Button */
+.btn-primary-glow {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #060913;
+    box-shadow: 0 10px 28px -8px rgba(var(--accent-rgb), 0.65);
+    transition: transform 0.2s ease, box-shadow 0.35s ease, filter 0.2s ease, background 0.6s ease;
+    animation: pulseGlow 3s ease-in-out infinite;
+}
+
+.btn-primary-glow:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 14px 32px -6px rgba(var(--accent-rgb), 0.8);
+}
+
+.btn-primary-glow:disabled {
+    animation: none;
+    opacity: 0.78;
+    cursor: wait;
+}
+
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 8px 22px -6px rgba(var(--accent-rgb), 0.45);
+    }
+    50% {
+        box-shadow: 0 12px 30px -4px rgba(var(--accent-rgb), 0.78);
+    }
+}
+
+/* ============================================================================
+ * Sidebar Navigation Items + Gliding Active Pill
+ * ============================================================================ */
+.sidebar-active-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    border-radius: 0.75rem;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-2-rgb), 0.14));
+    border: 1px solid rgba(var(--accent-rgb), 0.42);
+    box-shadow: 0 10px 24px -14px rgba(var(--accent-rgb), 0.6);
+    transform: translate3d(0, 0, 0);
+    transition:
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease,
+        background 0.45s ease,
+        border-color 0.45s ease,
+        box-shadow 0.45s ease;
+    will-change: transform, width, height;
+}
+
+.sidebar-active-pill::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.85);
+    transition: background-color 0.45s ease, box-shadow 0.45s ease;
+}
+
+.tab-active {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #f8fafc;
+}
+
+.tab-active .nav-icon-wrap {
+    background: rgba(var(--accent-rgb), 0.18);
+    border-color: rgba(var(--accent-rgb), 0.45);
+    color: var(--accent);
+}
+
+.tab-active .nav-category-badge {
+    background: rgba(var(--accent-rgb), 0.15);
+    border-color: rgba(var(--accent-rgb), 0.35);
+    color: var(--accent);
+}
+
+.tab-inactive {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #94a3b8;
+}
+
+.tab-inactive:hover {
+    background: rgba(30, 41, 59, 0.45);
+    border-color: rgba(148, 163, 184, 0.14);
+    color: #f1f5f9;
+}
+
+.nav-icon-wrap {
+    transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+}
+
+/* ============================================================================
+ * Three.js Reactive Risk Bio-Orb Stage
+ * ============================================================================ */
+.bio-orb-stage {
+    position: relative;
+    width: 100%;
+    height: 228px;
+    border-radius: 1rem;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 52%, rgba(var(--risk-rgb), 0.22) 0%, rgba(var(--accent-2-rgb), 0.08) 42%, rgba(6, 9, 19, 0.72) 78%);
+    border: 1px solid rgba(var(--risk-rgb), 0.26);
+    box-shadow:
+        inset 0 0 42px rgba(var(--risk-rgb), 0.12),
+        0 10px 30px -18px rgba(var(--risk-rgb), 0.55);
+    transition: background 0.75s ease, border-color 0.55s ease, box-shadow 0.55s ease;
+}
+
+.bio-orb-canvas-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.bio-orb-canvas-wrap canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Graceful CSS Fallback Orb (shown if WebGL / Three.js unavailable) */
+.bio-orb-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+}
+
+.bio-orb-fallback-ring {
+    position: absolute;
+    border-radius: 9999px;
+    border: 1px solid rgba(var(--risk-rgb), 0.45);
+    animation: orbFallbackPulse 3.6s ease-in-out infinite;
+}
+
+.bio-orb-fallback-ring.ring-1 {
+    width: 128px;
+    height: 128px;
+    box-shadow: 0 0 40px rgba(var(--risk-rgb), 0.35), inset 0 0 28px rgba(var(--risk-rgb), 0.25);
+}
+
+.bio-orb-fallback-ring.ring-2 {
+    width: 168px;
+    height: 168px;
+    border-style: dashed;
+    opacity: 0.45;
+    animation: orbFallbackSpin 18s linear infinite;
+}
+
+.bio-orb-fallback-core {
+    width: 92px;
+    height: 92px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 32%, rgba(255, 255, 255, 0.35), rgba(var(--risk-rgb), 0.65) 45%, rgba(6, 9, 19, 0.9) 100%);
+    filter: blur(0.5px);
+    animation: orbFallbackPulse 3s ease-in-out infinite;
+}
+
+@keyframes orbFallbackPulse {
+    0%, 100% { transform: scale(0.95); opacity: 0.8; }
+    50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes orbFallbackSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.bio-orb-overlay {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.bio-orb-score-label {
+    text-shadow: 0 2px 18px rgba(6, 9, 19, 0.95), 0 0 24px rgba(var(--risk-rgb), 0.55);
+}
+
+.bio-orb-corner-tag {
+    position: absolute;
+    z-index: 3;
+    top: 0.7rem;
+    left: 0.8rem;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: rgba(226, 232, 240, 0.72);
+    padding: 0.18rem 0.5rem;
+    border-radius: 9999px;
+    background: rgba(6, 9, 19, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+}
+
+.bio-orb-status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    margin-right: 5px;
+    background-color: var(--risk-color);
+    box-shadow: 0 0 8px var(--risk-color);
+    animation: statusPulse 2s ease-in-out infinite;
+}
+
+.bio-orb-hint {
+    position: absolute;
+    z-index: 3;
+    bottom: 0.55rem;
+    right: 0.75rem;
+    font-size: 10px;
+    color: rgba(148, 163, 184, 0.65);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    pointer-events: none;
+}
+
+@keyframes statusPulse {
+    0%, 100% { opacity: 0.6; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Diagnostic Scan Sweep while Evaluating */
+.results-card-shell {
+    position: relative;
+    overflow: hidden;
+}
+
+.scan-sweep-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    top: -4px;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--accent), #ffffff, var(--accent), transparent);
+    box-shadow: 0 0 18px 2px rgba(var(--accent-rgb), 0.8);
+}
+
+.results-card-shell.is-scanning .scan-sweep-line {
+    animation: scanSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes scanSweep {
+    0% { top: -2%; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { top: 102%; opacity: 0; }
+}
+
+/* ============================================================================
+ * Risk Level Glows
+ * ============================================================================ */
+.risk-glow-green {
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.28);
+    border-color: rgba(16, 185, 129, 0.48);
+}
+
+.risk-glow-amber {
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
+    border-color: rgba(245, 158, 11, 0.48);
+}
+
+.risk-glow-red {
+    box-shadow: 0 0 26px rgba(244, 63, 94, 0.36);
+    border-color: rgba(244, 63, 94, 0.56);
+}
+
+.results-card-shell.risk-state-low {
+    --risk-color: #10b981;
+    --risk-rgb: 16, 185, 129;
+    border-color: rgba(16, 185, 129, 0.32);
+    box-shadow: 0 20px 46px -22px rgba(16, 185, 129, 0.38);
+}
+
+.results-card-shell.risk-state-moderate {
+    --risk-color: #f59e0b;
+    --risk-rgb: 245, 158, 11;
+    border-color: rgba(245, 158, 11, 0.34);
+    box-shadow: 0 20px 46px -22px rgba(245, 158, 11, 0.38);
+}
+
+.results-card-shell.risk-state-high {
+    --risk-color: #f43f5e;
+    --risk-rgb: 244, 63, 94;
+    border-color: rgba(244, 63, 94, 0.42);
+    box-shadow: 0 20px 48px -20px rgba(244, 63, 94, 0.48);
+}
+
+/* Circular Gauge Transition */
+.gauge-circle {
+    transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.45s ease;
+}
+
+/* Editorial Reveal & Spatial Room Shift Transitions */
+@keyframes panelEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.panel-enter {
+    animation: panelEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Direction-aware Room Exit & Enter */
+.room-exit-up {
+    opacity: 0 !important;
+    transform: translate3d(0, -12px, 0) scale(0.992);
+    transition: opacity 0.12s ease-in, transform 0.12s ease-in !important;
+    pointer-events: none;
+}
+
+.room-exit-down {
+    opacity: 0 !important;
+    transform: translate3d(0, 12px, 0) scale(0.992);
+    transition: opacity 0.12s ease-in, transform 0.12s ease-in !important;
+    pointer-events: none;
+}
+
+@keyframes roomEnterFromBelow {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0) scale(0.992);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes roomEnterFromAbove {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -16px, 0) scale(0.992);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.room-enter-from-below {
+    animation: roomEnterFromBelow 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.room-enter-from-above {
+    animation: roomEnterFromAbove 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Capped Staggered Form Category Reveal */
+@keyframes sectionCascade {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.form-section-stagger {
+    animation: sectionCascade 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--stagger-delay, 0ms);
+}
+
+/* Razor-thin Specialty Shimmer Bar across active disease banner */
+.banner-shimmer-bar {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 65%;
+    height: 2px;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent 0%, var(--accent) 45%, #ffffff 62%, var(--accent-2) 85%, transparent 100%);
+    box-shadow: 0 0 14px 1px rgba(var(--accent-rgb), 0.75);
+}
+
+.banner-shimmer-bar.is-sweeping {
+    animation: bannerShimmerSweep 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bannerShimmerSweep {
+    0% {
+        left: -65%;
+        opacity: 0;
+    }
+    15% {
+        opacity: 1;
+    }
+    85% {
+        opacity: 1;
+    }
+    100% {
+        left: 105%;
+        opacity: 0;
+    }
+}
+
+/* CSS Fallback Bio-Orb warp pulse (when WebGL is unavailable) */
+.bio-orb-fallback.is-warping .bio-orb-fallback-core,
+.bio-orb-fallback.is-warping .bio-orb-fallback-ring.ring-1 {
+    animation: orbWarpPulse 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes orbWarpPulse {
+    0% { transform: scale(1); }
+    42% { transform: scale(0.82); opacity: 0.75; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.field-preset-flash {
+    border-color: var(--accent) !important;
+    background-color: var(--accent-soft) !important;
+    box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.25);
+}
+
+/* Smooth Input Focus */
+input, select {
+    color-scheme: dark;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22);
+}
+
+/* Hide default bright OS number-input spinners */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* Custom Bio-Glass Number Stepper Controls */
+.num-stepper-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.num-stepper-input {
+    padding-right: 3.75rem !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.num-stepper-controls {
+    position: absolute;
+    right: 0.35rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 0.5rem;
+    background: rgba(6, 9, 19, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.num-stepper-wrap:focus-within .num-stepper-controls {
+    border-color: rgba(var(--accent-rgb), 0.38);
+}
+
+.num-stepper-btn {
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 0.375rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+}
+
+.num-stepper-btn:hover {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+}
+
+.num-stepper-btn:active {
+    transform: scale(0.9);
+    background-color: rgba(var(--accent-rgb), 0.24);
+}
+
+.num-stepper-btn:focus-visible {
+    outline: none;
+    color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.45);
+}
+
+.num-stepper-btn svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 2.25;
+}
+
+/* ============================================================================
+ * Custom Animated Bio-Glass Select Dropdowns (replaces OS popup chrome)
+ * ============================================================================ */
+.form-section-elevated {
+    position: relative;
+    z-index: 40;
+}
+
+.custom-select-wrap {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.custom-select-wrap.is-open {
+    z-index: 60;
+}
+
+.custom-select-native {
+    position: absolute !important;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.custom-select-trigger {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(51, 65, 85, 0.9);
+    color: #f1f5f9;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+}
+
+.custom-select-trigger:hover {
+    border-color: rgba(var(--accent-rgb), 0.5);
+    background: rgba(20, 30, 52, 0.95);
+}
+
+.custom-select-trigger:focus-visible,
+.custom-select-wrap.is-open .custom-select-trigger {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22);
+}
+
+.custom-select-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.custom-select-chevron {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: #94a3b8;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+.custom-select-wrap.is-open .custom-select-chevron {
+    transform: rotate(180deg);
+    color: var(--accent);
+}
+
+.custom-select-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 65;
+    padding: 0.3rem;
+    margin: 0;
+    list-style: none;
+    border-radius: 0.75rem;
+    max-height: 230px;
+    overflow-y: auto;
+    background: linear-gradient(165deg, rgba(16, 24, 44, 0.97), rgba(7, 11, 22, 0.98));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(var(--accent-rgb), 0.34);
+    box-shadow:
+        0 18px 42px -12px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 0 26px -14px rgba(var(--accent-rgb), 0.55);
+
+    /* Closed state (slide-up & faded) */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform-origin: top center;
+    transform: translate3d(0, -8px, 0) scaleY(0.94);
+    transition:
+        opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.18s ease;
+}
+
+.custom-select-wrap.open-up .custom-select-menu {
+    top: auto;
+    bottom: calc(100% + 6px);
+    transform-origin: bottom center;
+    transform: translate3d(0, 8px, 0) scaleY(0.94);
+}
+
+.custom-select-wrap.is-open .custom-select-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scaleY(1);
+}
+
+.custom-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.48rem 0.65rem;
+    border-radius: 0.5rem;
+    font-size: 0.835rem;
+    color: #cbd5e1;
+    cursor: pointer;
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+    transition:
+        background-color 0.16s ease,
+        color 0.16s ease,
+        opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.custom-select-wrap.open-up .custom-select-option {
+    transform: translate3d(0, 4px, 0);
+}
+
+.custom-select-wrap.is-open .custom-select-option {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: var(--opt-delay, 0ms);
+}
+
+.custom-select-option:hover,
+.custom-select-option.is-highlighted {
+    background-color: var(--accent-soft);
+    color: #f8fafc;
+}
+
+.custom-select-option.is-selected {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.24), rgba(var(--accent-2-rgb), 0.18));
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.custom-select-check {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    color: var(--accent);
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.custom-select-option.is-selected .custom-select-check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Preset flash also highlights custom dropdown trigger */
+.custom-select-wrap.field-preset-flash .custom-select-trigger {
+    border-color: var(--accent) !important;
+    background-color: var(--accent-soft) !important;
+    box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.25);
 }
 
 /* Custom Scrollbar */
@@ -33,68 +975,47 @@ body {
     width: 6px;
     height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-    background: #0f172a;
+    background: #060913;
 }
+
 ::-webkit-scrollbar-thumb {
-    background: #334155;
-    border-radius: 3px;
+    background: rgba(100, 116, 139, 0.45);
+    border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-    background: #475569;
+    background: rgba(var(--accent-rgb), 0.55);
 }
 
-/* Risk Level Badges & Glows */
-.risk-glow-green {
-    box-shadow: 0 0 25px rgba(34, 197, 94, 0.25);
-    border-color: rgba(34, 197, 94, 0.4);
-}
-.risk-glow-amber {
-    box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
-    border-color: rgba(245, 158, 11, 0.4);
-}
-.risk-glow-red {
-    box-shadow: 0 0 25px rgba(239, 68, 68, 0.35);
-    border-color: rgba(239, 68, 68, 0.5);
-}
-
-/* Circular Gauge Animation */
-.gauge-circle {
-    transition: stroke-dashoffset 0.8s ease-in-out, stroke 0.4s ease;
-}
-
-/* Smooth Input Focus */
-input:focus, select:focus {
-    outline: none;
-    border-color: #38bdf8 !important;
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
-}
-
-/* Button Pulse */
-@keyframes pulseGlow {
-    0%, 100% {
-        box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .ambient-aura,
+    .btn-primary-glow,
+    .bio-orb-fallback-ring,
+    .bio-orb-fallback-core,
+    .bio-orb-status-dot,
+    .results-card-shell.is-scanning .scan-sweep-line,
+    .panel-enter,
+    .room-enter-from-below,
+    .room-enter-from-above,
+    .form-section-stagger,
+    .banner-shimmer-bar.is-sweeping {
+        animation: none !important;
     }
-    50% {
-        box-shadow: 0 0 25px rgba(14, 165, 233, 0.8);
+    .sidebar-active-pill {
+        transition: opacity 0.15s ease !important;
     }
-}
-.btn-primary-glow {
-    animation: pulseGlow 2.5s infinite;
-}
-
-/* Transitions */
-.tab-active {
-    background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(99, 102, 241, 0.25));
-    border-left: 4px solid #38bdf8;
-    color: #f8fafc !important;
-}
-
-.tab-inactive {
-    border-left: 4px solid transparent;
-    color: #94a3b8;
-}
-.tab-inactive:hover {
-    background: rgba(51, 65, 85, 0.4);
-    color: #f1f5f9;
+    .room-exit-up,
+    .room-exit-down {
+        transition: opacity 0.08s ease !important;
+        transform: none !important;
+    }
+    .custom-select-menu,
+    .custom-select-option,
+    .custom-select-chevron {
+        transition: opacity 0.12s ease !important;
+        transform: none !important;
+    }
 }
