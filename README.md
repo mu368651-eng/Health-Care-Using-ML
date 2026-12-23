@@ -8,7 +8,15 @@ An end-to-end clinical disease prediction suite combining traditional machine le
 
 The local FastAPI dashboard provides a single-patient form, preset profiles, risk scoring, clinical indicators, recommendations, and batch CSV support across seven disease areas.
 
-![Clinical Disease Prediction Suite interface](docs/interface-screenshot.png)
+### Latest dashboard views
+
+![Latest MedPredict AI dashboard](docs/interface-dashboard-latest.png)
+
+![Diabetes trajectory clinical form](docs/interface-diabetes-latest.png)
+
+![Batch CSV upload page](docs/interface-batch-latest.png)
+
+The original interface capture is also preserved at [docs/interface-screenshot.png](docs/interface-screenshot.png).
 
 ## Models
 
